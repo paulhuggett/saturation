@@ -6,6 +6,8 @@ on:
     # The branches below must be a subset of the branches above
     branches: [ "main" ]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   klee:
     runs-on: ubuntu-latest
