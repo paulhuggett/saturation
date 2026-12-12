@@ -30,7 +30,7 @@ constexpr uinteger_t<N> subu (uinteger_t<N> const x, uinteger_t<N> const y) {
   assert (y <= ulimits<N>::max ());  // subu<> y value out of range
   constexpr auto maxu = mask_v<N>;
   uinteger_t<N> res = x - y;
-  res &= -(res <= x);
+  res &= static_cast<uinteger_t<N>> (-(res <= x));
   res &= maxu;
   return res;
 }

@@ -148,7 +148,7 @@ constexpr uinteger_t<N> mulu (uinteger_t<N> const x, uinteger_t<N> const y) {
   assert (x <= ulimits<N>::max ());  // mulu<> x value out of range
   assert (y <= ulimits<N>::max ());  // mulu<> y value out of range
   auto const [hi, lo] = details::multiplier<N, true>{}(x, y);
-  return (lo | -!!hi) & mask_v<N>;
+  return (lo | static_cast<decltype (lo)> (-!!hi)) & mask_v<N>;
 }
 
 #ifndef NO_INLINE_ASM

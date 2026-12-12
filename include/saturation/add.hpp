@@ -30,7 +30,7 @@ constexpr uinteger_t<N> addu (uinteger_t<N> const x, uinteger_t<N> const y) {
   assert (y <= ulimits<N>::max ());  // addu<> y value out of range
   constexpr auto maxu = mask_v<N>;
   uinteger_t<N> res = x + y;
-  res |= -((res < x) | (res > maxu));
+  res |= static_cast<uinteger_t<N>> (-((res < x) | (res > maxu)));
   return res & maxu;
 }
 
