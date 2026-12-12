@@ -7,6 +7,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+permissions:
+  contents: read
+  pull-requests: read # allows SonarCloud to read pull request details
+
 jobs:
   build:
     name: sonarcloud
