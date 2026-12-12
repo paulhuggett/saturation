@@ -20,59 +20,65 @@ jobs:
 
           # Ubuntu builds
           # ~~~~~~~~~~~~~
-          - name: Ubuntu-latest/gcc-13/Debug
+          - name: Ubuntu-latest/gcc-15/Debug
             build_type: Debug
-            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_C_COMPILER=gcc-13
+            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-15 -DCMAKE_C_COMPILER=gcc-15
             generator: Unix Makefiles
             os: ubuntu-latest
 
-          - name: Ubuntu-latest/gcc-13/Release
+          - name: Ubuntu-latest/gcc-15/Release
             build_type: Release
-            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_C_COMPILER=gcc-13
+            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-15 -DCMAKE_C_COMPILER=gcc-15
             generator: Unix Makefiles
             os: ubuntu-latest
 
-          - name: Ubuntu-latest/gcc-13/Release/masm=Intel
+          - name: Ubuntu-latest/gcc-15/Release/masm=Intel
             build_type: Release
-            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_C_COMPILER=gcc-13
+            cxx_compiler: -DCMAKE_CXX_COMPILER=g++-15 -DCMAKE_C_COMPILER=gcc-15
             generator: Unix Makefiles
             options: '-DINTEL_DIALECT=Yes'
             os: ubuntu-latest
 
 
-          - name: Ubuntu-latest/clang-15/Debug
+          - name: Ubuntu-latest/clang-22/Debug
             build_type: Debug
-            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-15 -DCMAKE_C_COMPILER=clang-15
+            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_C_COMPILER=clang-22
             generator: Unix Makefiles
-            options: '-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=gold'
             os: ubuntu-latest
 
-          - name: Ubuntu-latest/clang-15/Release
+          - name: Ubuntu-latest/clang-22/Release
             build_type: Release
-            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-15 -DCMAKE_C_COMPILER=clang-15
+            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_C_COMPILER=clang-22
             generator: Unix Makefiles
-            options: '-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=gold'
             os: ubuntu-latest
 
-          # Use of masm=intel with clang requires at least version 14.
-          - name: Ubuntu-22.04/clang-14/Release/masm=Intel
+          - name: Ubuntu-latest/clang-22/Release/masm=Intel
             build_type: Release
-            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-14 -DCMAKE_C_COMPILER=clang-14
+            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_C_COMPILER=clang-22
             generator: Unix Makefiles
-            options: '-DINTEL_DIALECT=Yes -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=gold'
-            os: ubuntu-22.04
+            options: '-DINTEL_DIALECT=Yes'
+            os: ubuntu-latest
+
+          # Use of masm=intel with clang requires at least version 14. clang-16
+          # on Ubuntu 24.04 is the oldest clang on a supported GitHub runner.
+          - name: Ubuntu-24.04/clang-16/Release/masm=Intel
+            build_type: Release
+            cxx_compiler: -DCMAKE_CXX_COMPILER=clang++-16 -DCMAKE_C_COMPILER=clang-16
+            generator: Unix Makefiles
+            options: '-DINTEL_DIALECT=Yes'
+            os: ubuntu-24.04
 
 
           # Windows builds
           # ~~~~~~~~~~~~~~
-          - name: Windows-latest/VS2022/Debug
+          # No generator is given so that CMake picks the newest Visual Studio
+          # installed on the runner image.
+          - name: Windows-latest/MSVC/Debug
             build_type: Debug
-            generator: Visual Studio 17 2022
             os: windows-latest
 
-          - name: Windows-latest/VS2022/Release
+          - name: Windows-latest/MSVC/Release
             build_type: Release
-            generator: Visual Studio 17 2022
             os: windows-latest
 
     name: ${{ matrix.name }}
@@ -80,7 +86,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: 'True'
 
@@ -96,7 +102,7 @@ jobs:
         run: |
           cmake -S "$GITHUB_WORKSPACE"                       \
                 -B "${{ runner.workspace }}/build"           \
-                -G "${{ matrix.generator }}"                 \
+                ${{ matrix.generator && format('-G "{0}"', matrix.generator) || '' }} \
                 -D CMAKE_BUILD_TYPE=${{ matrix.build_type }} \
                 -D WERROR=Yes                                \
                 ${{ matrix.cxx_compiler }}                   \

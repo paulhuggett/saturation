@@ -23,6 +23,7 @@ function (setup_target target)
     -Wno-disabled-macro-expansion
     -Wno-exit-time-destructors
     -Wno-global-constructors
+    -Wno-missing-include-dirs # Xcode passes include directories that may not exist.
     -Wno-padded
     -Wno-weak-vtables
     -Wno-nullability-extension
@@ -75,7 +76,7 @@ target_link_libraries (demo PUBLIC saturation)
 add_custom_command (TARGET demo
   PRE_LINK
   COMMAND unittests
-  COMMENT Running unit tests
+  COMMENT "Running unit tests"
 )
 
 # Test targets.

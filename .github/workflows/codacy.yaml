@@ -10,8 +10,8 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     env:
-      CCT_VERSION: 1.3.2
-      CCT: codacy-clang-tidy-linux-1.3.2
+      CCT_VERSION: 1.3.8
+      CCT: codacy-clang-tidy-linux-1.3.8
       CODACY_URL: https://api.codacy.com
       # The path for clang-tidy output.
       CLANG_TIDY_OUT: /tmp/clang-tidy-out
@@ -19,7 +19,7 @@ jobs:
       CCT_OUT: /tmp/cct-out
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: True
 
@@ -41,12 +41,12 @@ jobs:
           cmake -S .                                 \
                 -B build                             \
                 -D CMAKE_EXPORT_COMPILE_COMMANDS=Yes \
-                -D CMAKE_C_COMPILER=clang-15         \
-                -D CMAKE_CXX_COMPILER=clang++-15
+                -D CMAKE_C_COMPILER=clang-22         \
+                -D CMAKE_CXX_COMPILER=clang++-22
 
       - name: Run clang-tidy
         run: |
-          clang-tidy-15 -extra-arg=-std=c++17          \
+          clang-tidy-22 -extra-arg=-std=c++17          \
                         -extra-arg=-DNDEBUG            \
                         -p=build/compile_commands.json \
                         ./*.?pp                        \
