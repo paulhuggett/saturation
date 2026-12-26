@@ -90,10 +90,6 @@ jobs:
         with:
           submodules: 'True'
 
-      - name: Install Dependencies (Linux)
-        if: startsWith (matrix.os, 'ubuntu-') && matrix.apt_install != ''
-        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.apt_install }}
-
       - name: Create Build Environment
         run: cmake -E make_directory ${{ runner.workspace }}/build
 

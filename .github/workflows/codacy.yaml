@@ -31,11 +31,6 @@ jobs:
           curl -L "${{ env.CCT_DOWNLOAD_URL }}" -o "$HOME/cct/${{ env.CCT }}"
           chmod +x "$HOME/cct/${{ env.CCT }}"
 
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake
-
       - name: Configure
         run: |
           cmake -S .                                 \
